@@ -12,6 +12,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - run: gh release create "$GITHUB_REF_NAME" --generate-notes
+      # The release text is the version's notes in the changelog (release-notes-sync.yml keeps them in step).
+      - name: Release notes
+        run: sh .github/release-notes.sh "$GITHUB_REF_NAME" > "$RUNNER_TEMP/release-notes.md"
+
+      - run: gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/release-notes.md"
         env:
           GH_TOKEN: ${{ github.token }}
